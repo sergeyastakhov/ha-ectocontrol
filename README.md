@@ -19,7 +19,7 @@ integration would need its own control logic.
 
 ## Bus address
 
-The adapter address (`1…32`) can be changed from the setup/reconfigure flow. The protocol uses
+The adapter address (`1…255`) can be changed from the setup/reconfigure flow. The protocol uses
 functions `0x46` and `0x47`, which are not part of the public `ModbusUnit` contract used by the
 built-in `modbus` integration; the integration therefore relies on the tmodbus client hidden behind
 `TmodbusUnit._client`. Address change is sent to the current address only, is confirmed by reading
@@ -28,7 +28,10 @@ broadcast. The pause is needed because the address is written to non-volatile me
 after 0.3 s and a power cycle the tested adapter returned to its old address, after 5 s it kept the
 new one. If that private client is unavailable in a future Home Assistant release, address change is
 reported as unavailable while telemetry keeps working. The documented factory address is `0xF0`;
-the tested unit was already at `1`, so the current-address field is editable.
+the tested unit was already at `1`, so the current-address field is editable. Live tests accepted
+addresses `32`, `33`, `64`, `128`, `240`, `247`, `248` and `255`; `0` is broadcast and remains
+rejected. Addresses `248…255` are reserved by Modbus but work directly on the adapter; TCP gateways
+were not tested with them.
 
 ## Brand
 
