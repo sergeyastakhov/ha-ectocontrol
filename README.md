@@ -4,6 +4,8 @@ Home Assistant integration for ectoControl devices. The first device family is t
 the second hardware revision (OpenTherm, eBus and Navien interfaces); the instance available for
 verification is the OpenTherm adapter in a DIN-rail enclosure, article `ec01057`.
 
+![OpenTherm DIN adapter, article ec01057](https://raw.githubusercontent.com/sergeyastakhov/ectocontrol-modbus-library/main/docs/boiler-adapter/images/adapter-opentherm-din-1.jpg)
+
 The repository is being prepared. The protocol contract is developed in
 [`ectocontrol-modbus-library`](https://github.com/sergeyastakhov/ectocontrol-modbus-library); the
 device facts and the live verification programme live there in
