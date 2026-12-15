@@ -23,9 +23,12 @@ The adapter address (`1…32`) can be changed from the setup/reconfigure flow. T
 functions `0x46` and `0x47`, which are not part of the public `ModbusUnit` contract used by the
 built-in `modbus` integration; the integration therefore relies on the tmodbus client hidden behind
 `TmodbusUnit._client`. Address change is sent to the current address only, is confirmed by reading
-the header at the new address, and is never broadcast. If that private client is unavailable in a
-future Home Assistant release, address change is reported as unavailable while telemetry keeps
-working. A new adapter is recognised at its factory address `0xF0` before it is moved.
+the header at the new address after a pause of at least five seconds without polling, and is never
+broadcast. The pause is needed because the address is written to non-volatile memory with a delay:
+after 0.3 s and a power cycle the tested adapter returned to its old address, after 5 s it kept the
+new one. If that private client is unavailable in a future Home Assistant release, address change is
+reported as unavailable while telemetry keeps working. The documented factory address is `0xF0`;
+the tested unit was already at `1`, so the current-address field is editable.
 
 ## Brand
 
