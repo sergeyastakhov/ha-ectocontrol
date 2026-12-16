@@ -23,6 +23,10 @@
           "search_address": "Broadcast a 0x46 request. Use only when one adapter is on the bus."
         }
       },
+      "search_result": {
+        "title": "Adapter found",
+        "description": "Broadcast search succeeded: {model} with UID {uid} responded at address {address}."
+      },
       "tcp": {
         "title": "Connect over a Modbus TCP gateway",
         "description": "Enter the gateway and the bus address of the adapter.",

@@ -49,9 +49,10 @@ The setup is entirely through the UI; there is no YAML configuration.
 
    For a serial port the form also offers an optional **Search for the adapter address** choice.
    It broadcasts `0x46` and works only when one adapter is on the bus; the form warns about that
-   and never enables the search automatically. A successful search shows the same form again with
-   the found address filled in and still editable. The search is not offered for a Modbus TCP
-   gateway, RTU over TCP, or a non-tmodbus backend, and it is not offered during reconfiguration.
+   and never enables the search automatically. A successful search first shows an **Adapter found**
+   step with the model, UID and found address; after confirmation the same form opens with the
+   found address filled in and still editable. The search is not offered for a Modbus TCP gateway,
+   RTU over TCP, or a non-tmodbus backend, and it is not offered during reconfiguration.
 
 If the adapter does not answer at the chosen address, the flow offers to find it at its current
 address. The documented factory address is 240 (`0xF0`); the tested unit was already at `1`, so the

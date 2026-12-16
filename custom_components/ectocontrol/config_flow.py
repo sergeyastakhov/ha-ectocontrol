@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 import probatio
@@ -89,6 +90,16 @@ class _FlowError(Exception):
         self.placeholders = dict(placeholders or {})
 
 
+@dataclass
+class _SearchResult:
+    """What a successful broadcast search found."""
+
+    transport: Transport
+    user_input: dict[str, Any]
+    header: DeviceHeader
+    address: int
+
+
 def _number(minimum: int, maximum: int) -> probatio.All[int]:
     """A boxed number field with hard bounds, handed back as an int."""
     return probatio.All(
@@ -153,6 +164,7 @@ class EctocontrolConfigFlow(ConfigFlow, domain=DOMAIN):
         self._current_placeholders: dict[str, str] = {}
         self._form_errors: dict[str, str] = {}
         self._form_placeholders: dict[str, str] = {}
+        self._search_result: _SearchResult | None = None
 
     async def async_step_user(
         self,
@@ -270,8 +282,9 @@ class EctocontrolConfigFlow(ConfigFlow, domain=DOMAIN):
         search_input = {**user_input, CONF_SEARCH_ADDRESS: False}
         error_key: str | None = None
         placeholders: dict[str, str] = {}
+        self._search_result = None
         try:
-            address, header = await async_find_adapter_at(
+            found = await async_find_adapter_at(
                 self.hass,
                 data,
                 int(data[CONF_UNIT_ID]),
@@ -287,16 +300,51 @@ class EctocontrolConfigFlow(ConfigFlow, domain=DOMAIN):
         ) as err:
             error_key, placeholders = self._search_error(data, err)
         else:
+            address, header = found
             type_error = self._header_error(header)
             if type_error is not None:
                 error_key = type_error
             else:
                 search_input[CONF_UNIT_ID] = address
+                self._search_result = _SearchResult(
+                    transport=transport,
+                    user_input=search_input,
+                    header=header,
+                    address=address,
+                )
         if error_key is not None:
             self._form_errors = {"base": error_key}
             if placeholders:
                 self._form_placeholders = placeholders
-        return self._show_link_form(transport, search_input, reconfigure=False)
+            return self._show_link_form(transport, search_input, reconfigure=False)
+        return self._show_search_result()
+
+    def _show_search_result(self) -> ConfigFlowResult:
+        """Show the adapter found by the broadcast search."""
+        result = self._search_result
+        assert result is not None  # noqa: S101 - set after a successful search
+        model = MODEL_BY_DEVICE_TYPE.get(result.header.device_type, "adapter")
+        return self.async_show_form(
+            step_id="search_result",
+            data_schema=None,
+            description_placeholders={
+                "model": model,
+                "uid": result.header.uid_hex,
+                "address": str(result.address),
+            },
+        )
+
+    async def async_step_search_result(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        """Show the found adapter, then continue to the normal link form."""
+        result = self._search_result
+        assert result is not None  # noqa: S101 - set by a successful search
+        if user_input is None:
+            return self._show_search_result()
+        self._search_result = None
+        return self._show_link_form(result.transport, result.user_input, reconfigure=False)
 
     def _search_error(
         self,

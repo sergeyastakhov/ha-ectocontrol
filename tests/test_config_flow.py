@@ -173,7 +173,7 @@ async def test_serial_search_prefills_the_found_address(
     header_factory: Any,
     search_reader: AsyncMock,
 ) -> None:
-    """A successful search reopens the form with the found address."""
+    """A successful search shows the result, then the prefilled form."""
     search_reader.return_value = (5, header_factory(5))
     result = await _open_link(hass, TYPE_SERIAL)
     result = await hass.config_entries.flow.async_configure(
@@ -182,12 +182,28 @@ async def test_serial_search_prefills_the_found_address(
     )
 
     assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "search_result"
+    assert result["data_schema"] is None
+    assert result["description_placeholders"] == {
+        "model": "OpenTherm adapter",
+        "uid": UID,
+        "address": "5",
+    }
+    assert search_reader.await_count == 1
+    assert not hass.config_entries.async_entries(DOMAIN)
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], None)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "search_result"
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+
+    assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == TYPE_SERIAL
     fields = _field_values(result["data_schema"])
     assert fields[CONF_UNIT_ID] == 5
     assert fields[CONF_SEARCH_ADDRESS] is False
-    assert search_reader.await_count == 1
-    assert not hass.config_entries.async_entries(DOMAIN)
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],

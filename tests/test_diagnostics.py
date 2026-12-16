@@ -38,7 +38,7 @@ async def test_diagnostics_has_decoded_and_raw_data(
     assert diagnostics["model"] == "OpenTherm adapter"
     assert diagnostics["device_type"] == "0x14"
     assert diagnostics["uid"] == "**REDACTED**"
-    assert diagnostics["versions"]["integration"] == "0.2.0"
+    assert diagnostics["versions"]["integration"] == "0.2.1"
     assert diagnostics["versions"]["library"] == "0.2.0"
     assert diagnostics["versions"]["hardware"] == 2
     assert diagnostics["versions"]["software"] == 3
