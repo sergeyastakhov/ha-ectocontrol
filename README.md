@@ -132,6 +132,10 @@ with the link, versions, the last error and an explicit raw-read error.
 - **Address change is unavailable.** The Home Assistant stack has no usable `TmodbusUnit._client`.
   Reading still works; use a supported Home Assistant version or change the address with a separate
   tool.
+- **`tmodbus` logs `Received data with no pending requests` after an address change.** The adapter
+  replies to `0x47` from the new address, while the write is sent to the old address and no reply
+  is awaited. `tmodbus` discards that frame and logs a warning; the change is still verified by the
+  following header read, so the warning is expected and harmless.
 - **A bare translation key is shown.** Hard-reload the browser page. See the known limitations above.
 
 ## Removing the integration
