@@ -120,6 +120,7 @@
       "broadcast_failed": "Широковещательный поиск не удался на {link}."
     },
     "abort": {
+      "already_configured": "Этот адаптер уже настроен.",
       "address_not_confirmed": "Адрес адаптера не изменён.",
       "reconfigure_cancelled": "Адрес адаптера не изменён."
     }

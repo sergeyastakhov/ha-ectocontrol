@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -47,3 +48,11 @@ def test_compare_reports_missing_extra_and_placeholders() -> None:
 def test_placeholders_ignore_text_around_them() -> None:
     """Only the braces matter, not the surrounding words."""
     assert placeholders("Adapter {address} at {link}") == {"address", "link"}
+
+
+def test_duplicate_adapter_abort_has_a_translation() -> None:
+    """The duplicate-UID abort does not show a bare translation key."""
+    strings = json.loads(
+        (ROOT / "custom_components" / "ectocontrol" / "strings.json").read_text(encoding="utf-8")
+    )
+    assert strings["config"]["abort"]["already_configured"]

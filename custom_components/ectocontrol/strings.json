@@ -120,6 +120,7 @@
       "broadcast_failed": "The broadcast search failed on {link}."
     },
     "abort": {
+      "already_configured": "This adapter is already configured.",
       "address_not_confirmed": "The adapter address was not changed.",
       "reconfigure_cancelled": "The adapter address was not changed."
     }
