@@ -30,6 +30,11 @@ def test_the_declared_home_assistant_version_is_the_tested_one() -> None:
     assert HACS["homeassistant"] == version("homeassistant")
 
 
+def test_the_default_branch_is_not_offered_as_a_version() -> None:
+    """A pre-release-only repository must not fall back to a commit as an update."""
+    assert HACS["hide_default_branch"] is True
+
+
 def test_the_harness_pin_is_the_installed_version() -> None:
     """A pin that differs from the installed harness means CI and a laptop test two stacks."""
     assert _pinned("pytest-homeassistant-custom-component") == version(

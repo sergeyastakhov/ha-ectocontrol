@@ -1,5 +1,6 @@
 {
   "name": "ectoControl",
   "homeassistant": "2026.10.4",
+  "hide_default_branch": true,
   "render_readme": true
 }
