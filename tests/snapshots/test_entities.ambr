@@ -1,0 +1,24 @@
+# serializer version: 1
+# name: test_entity_snapshot
+  dict({
+    'binary_sensor.ectocontrol_opentherm_adapter_c347b7_boiler_connected': 'on',
+    'binary_sensor.ectocontrol_opentherm_adapter_c347b7_boiler_fault': 'off',
+    'binary_sensor.ectocontrol_opentherm_adapter_c347b7_boiler_locked': 'off',
+    'binary_sensor.ectocontrol_opentherm_adapter_c347b7_dhw': 'off',
+    'binary_sensor.ectocontrol_opentherm_adapter_c347b7_flame': 'on',
+    'binary_sensor.ectocontrol_opentherm_adapter_c347b7_heating': 'on',
+    'binary_sensor.ectocontrol_opentherm_adapter_c347b7_ignition_failure': 'off',
+    'binary_sensor.ectocontrol_opentherm_adapter_c347b7_low_air_pressure': 'off',
+    'binary_sensor.ectocontrol_opentherm_adapter_c347b7_low_water_pressure': 'off',
+    'binary_sensor.ectocontrol_opentherm_adapter_c347b7_maintenance_required': 'off',
+    'binary_sensor.ectocontrol_opentherm_adapter_c347b7_overheat': 'off',
+    'sensor.ectocontrol_opentherm_adapter_c347b7_additional_error_code': '0',
+    'sensor.ectocontrol_opentherm_adapter_c347b7_dhw_flow': '3.5',
+    'sensor.ectocontrol_opentherm_adapter_c347b7_dhw_temperature': '50.5',
+    'sensor.ectocontrol_opentherm_adapter_c347b7_flow_temperature': '45.2',
+    'sensor.ectocontrol_opentherm_adapter_c347b7_main_error_code': '0',
+    'sensor.ectocontrol_opentherm_adapter_c347b7_modulation': '37',
+    'sensor.ectocontrol_opentherm_adapter_c347b7_outdoor_temperature': '-2',
+    'sensor.ectocontrol_opentherm_adapter_c347b7_water_pressure': '1.8',
+  })
+# ---

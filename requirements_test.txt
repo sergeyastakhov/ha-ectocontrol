@@ -1,0 +1,17 @@
+# The modbus component of Home Assistant 2026.10.4 pins this stack. The harness ships HA but
+# not the requirements of its built-in components; this integration imports the modbus
+# component for async_get_unit and async_get_temporary_unit. At runtime Home Assistant
+# installs these pins itself, so the test stack carries the same ones.
+pymodbus==3.13.1
+modbus-connection[tmodbus]==4.12.4
+tmodbus==0.6.2
+
+# The plugin pins homeassistant itself, so this line defines the harness version.
+pytest-homeassistant-custom-component==0.13.375
+
+# The runtime dependency, pinned exactly as the manifest pins it.
+ectocontrol-modbus-library==0.1.0
+
+ruff>=0.14
+mypy>=1.19
+syrupy==6.1.1

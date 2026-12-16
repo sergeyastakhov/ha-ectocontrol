@@ -1,45 +1,151 @@
-# ha-ectocontrol
+# ectoControl boiler adapter
 
-Home Assistant integration for ectoControl devices. The first device family is the boiler adapter of
-the second hardware revision (OpenTherm, eBus and Navien interfaces); the instance available for
-verification is the OpenTherm adapter in a DIN-rail enclosure, article `ec01057`.
+Home Assistant integration for the ectoControl boiler adapter of the second hardware revision.
+The adapter is a Modbus RTU device reached over a serial port or through a Modbus TCP gateway.
+This release covers setup, telemetry, diagnostics and changing the bus address. It never opens the
+serial port or a socket itself: the connection belongs to Home Assistant's own
+[Modbus](https://www.home-assistant.io/integrations/modbus/) integration, so several adapters on one
+line share a connection.
+
+The protocol and register map live in
+[`ectocontrol-modbus-library`](https://github.com/sergeyastakhov/ectocontrol-modbus-library). Device
+facts and the live-verification programme are in
+[`docs/boiler-adapter/`](https://github.com/sergeyastakhov/ectocontrol-modbus-library/tree/main/docs/boiler-adapter)
+of that repository.
 
 ![OpenTherm DIN adapter, article ec01057](https://raw.githubusercontent.com/sergeyastakhov/ectocontrol-modbus-library/main/docs/boiler-adapter/images/adapter-opentherm-din-1.jpg)
 
-The repository is being prepared. The protocol contract is developed in
-[`ectocontrol-modbus-library`](https://github.com/sergeyastakhov/ectocontrol-modbus-library); the
-device facts and the live verification programme live there in
-[`docs/boiler-adapter/`](https://github.com/sergeyastakhov/ectocontrol-modbus-library/tree/main/docs/boiler-adapter).
+## Supported adapters
 
-## Current scope
+| Device type | Interface | Support |
+|---|---|---|
+| `0x14` | OpenTherm (for example the DIN-rail `ec01057`) | Implemented and verified for the adapter header, address change and no-boiler state |
+| `0x15` | eBus | Documented; live boiler behaviour has not been verified |
+| `0x16` | Navien | Documented; live boiler behaviour has not been verified |
+| `0x11` | First hardware revision | Refused |
 
-The first change covers the config flow, telemetry, diagnostics and changing the bus address.
-Setpoints, operating modes and commands will follow in a separate change after the write behaviour of
-the adapter has been verified on real hardware. The adapter does not regulate the boiler by itself:
-in the ectoControl system that is done by the heating programme, and a standalone Home Assistant
-integration would need its own control logic.
+The integration does not regulate the boiler. It only reads the adapter and, during setup or
+reconfiguration, changes the adapter's address on the bus.
 
-## Bus address
+## Installation
 
-The adapter address (`1…255`) can be changed from the setup/reconfigure flow. The protocol uses
-functions `0x46` and `0x47`, which are not part of the public `ModbusUnit` contract used by the
-built-in `modbus` integration; the integration therefore relies on the tmodbus client hidden behind
-`TmodbusUnit._client`. Address change is sent to the current address only, is confirmed by reading
-the header at the new address after a pause of at least five seconds without polling, and is never
-broadcast. The pause is needed because the address is written to non-volatile memory with a delay:
-after 0.3 s and a power cycle the tested adapter returned to its old address, after 5 s it kept the
-new one. If that private client is unavailable in a future Home Assistant release, address change is
-reported as unavailable while telemetry keeps working. The documented factory address is `0xF0`;
-the tested unit was already at `1`, so the current-address field is editable. Live tests accepted
-addresses `32`, `33`, `64`, `128`, `240`, `247`, `248` and `255`; `0` is broadcast and remains
-rejected. Addresses `248…255` are reserved by Modbus but work directly on the adapter; TCP gateways
-were not tested with them.
+Install the repository through the
+[Marketplace](https://www.home-assistant.io/integrations/marketplace): add
+`https://github.com/sergeyastakhov/ha-ectocontrol`, install **ectoControl**, and restart Home
+Assistant. The integration requires Home Assistant 2026.10.4 or newer and the built-in `modbus`
+integration; `ectocontrol-modbus-library==0.1.0` is installed automatically.
 
-## Brand
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ectocontrol)
 
-The brand images in `custom_components/ectocontrol/brand/` are derived from the manufacturer logo at
-<https://ecto-control.ru/image/catalog/ecto-logo.png>.
+## Setup
+
+The setup is entirely through the UI; there is no YAML configuration.
+
+1. Choose **Serial port** or **Modbus TCP gateway** in the setup menu.
+2. For a serial port, choose the port; the line settings are fixed at 19200 8N1. For a gateway,
+   enter its host and port (502 by default).
+3. Enter the bus address (`1…255`, default `1`). The integration reads the adapter header before
+   creating the entry and refuses the first hardware version or any other device type.
+
+If the adapter does not answer at the chosen address, the flow offers to find it at its current
+address. The documented factory address is `0xF0`; the tested unit was already at `1`, so the
+current-address field is editable. After an explicit confirmation the integration writes `0x47` to
+that current address and verifies the new address by reading the header and comparing the UID. The
+write is never broadcast. There is no automatic address search.
+
+Changing the address is a privileged operation: it uses the tmodbus client hidden behind
+`TmodbusUnit._client`. If that client is unavailable in another Home Assistant version, address
+change is reported as unavailable while reading continues to work. Other clients cannot be mixed on
+one port; the form reports the conflict, a YAML `modbus:` hub on the same port, a port already open
+under another path, or a missing serial device separately.
+
+## Address change details
+
+The new address must be `1…255`. `0` is the broadcast address and is not accepted as a device
+address. The adapter stores the new address in EEPROM with a delay: after 0.3 s and a power cycle the
+tested adapter returned to its old address, while after 5 s it kept the new one. The integration
+stops polling the entry, waits at least five seconds without bus traffic, then verifies the header at
+the new address and compares the UID. If the new address cannot be verified, the entry is not
+changed and the form explains that the adapter may already have moved.
+
+Live checks accepted addresses `32`, `33`, `64`, `128`, `240`, `247`, `248` and `255`. Addresses
+`248…255` are reserved by Modbus but work directly on the adapter; TCP gateways were not tested with
+them.
+
+## Entities
+
+The coordinator polls every five seconds and exposes:
+
+- measurements: flow temperature, DHW temperature, water pressure, DHW flow, modulation and outdoor
+  temperature;
+- boiler state: flame, heating, DHW, boiler connection, boiler fault, and — only for OpenTherm — six
+  OpenTherm error flags;
+- diagnostics: main and additional error codes, CH/DHW setpoint limits, boiler manufacturer and model
+  codes, adapter uptime and last reset code.
+
+Error codes are enabled by default. Limits, manufacturer/model codes, uptime and reset code are
+diagnostic entities disabled by default. Every entity is attached to one device identified by the
+adapter UID; changing the address does not change entity identities or history.
+
+Without a boiler, or when the adapter reports that the boiler link is down, boiler measurements and
+boiler binary sensors show **unknown** while the adapter remains available. A zero with a valid
+status is shown as zero.
+
+## Data updates and availability
+
+The coordinator reads the adapter info and boiler measurements every five seconds. One or two failed
+polls keep the last values available. After three failed polls the entities become `unavailable`, and
+they return without reloading the entry when the adapter answers again. A missing boiler is not an
+adapter outage.
+
+## Diagnostics
+
+The diagnostics download is available from the config entry and from the device page. It includes
+the entry data with the serial path and UID redacted, the adapter model and versions, the last
+exchange error, raw register blocks (`0x0010…0x0023`, `0x0030…0x0039`, `0x0040…0x006F`) and the
+decoded values. The raw header registers are not included. A silent adapter still produces a file
+with the link, versions, the last error and an explicit raw-read error.
+
+## Known limitations
+
+- Writing setpoints, modes and commands, and any climate or control entity, is not part of this
+  release.
+- The adapter does not control the boiler by itself; a standalone control algorithm is out of scope.
+- Many boiler parameters are read without a boiler in the verification setup; real boiler
+  readings, fault flags and their behaviour remain unverified until a boiler or an OpenTherm emulator
+  is available.
+- A gateway that does not forward the extended Modbus functions `0x46`/`0x47` may refuse address
+  operations.
+- The library's OpenTherm-specific error flags are not created for eBus and Navien.
+- Translation keys can appear as bare text in the UI after an update until the browser cache is
+  hard-reloaded. The keys and their placeholders are stable, but a hard page reload is required; a
+  Home Assistant restart alone is not enough.
+
+## Troubleshooting
+
+- **The port is reported as used by the YAML `modbus` hub.** The legacy YAML hub opens the port with
+  its own client and cannot share it. Remove that hub or use another port.
+- **The port is already open under another path.** `/dev/serial0` and `/dev/ttyAMA0` can be the same
+  device; the form names the path that holds it.
+- **The adapter is not answering.** Check the address, the wiring and the bus settings. A silent
+  target offers the current-address form; do not enter `0` as the current address.
+- **Address change is unavailable.** The Home Assistant stack has no usable `TmodbusUnit._client`.
+  Reading still works; use a supported Home Assistant version or change the address with a separate
+  tool.
+- **A bare translation key is shown.** Hard-reload the browser page. See the known limitations above.
+
+## Removing the integration
+
+Remove the **ectoControl** config entry. The integration stops polling and releases its unit; the
+shared Modbus connection stays open while another config entry or the `modbus` integration needs it.
+No files, entities or stored state outside the config entry are created by this integration.
+
+## Documentation
+
+- [Live-check checklist](docs/live-check.md)
+- [Release notes](docs/releases/)
+- [Protocol library](https://github.com/sergeyastakhov/ectocontrol-modbus-library.git)
 
 ## License
 
-MIT.
+MIT — see [LICENSE](LICENSE).

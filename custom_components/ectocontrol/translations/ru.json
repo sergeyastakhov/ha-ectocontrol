@@ -1,0 +1,220 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Добавить адаптер котла ectoControl",
+        "description": "Выберите способ подключения адаптера.",
+        "menu_options": {
+          "serial": "Последовательный порт",
+          "tcp": "Modbus TCP через шлюз"
+        }
+      },
+      "serial": {
+        "title": "Подключение через последовательный порт",
+        "description": "Адаптер использует фиксированные параметры {line}. Выберите порт и адрес на шине.",
+        "data": {
+          "device": "Последовательный порт",
+          "unit_id": "Адрес на шине"
+        },
+        "data_description": {
+          "device": "Порт, к которому подключён адаптер.",
+          "unit_id": "Адрес адаптера на шине Modbus (1…255)."
+        }
+      },
+      "tcp": {
+        "title": "Подключение через шлюз Modbus TCP",
+        "description": "Укажите шлюз и адрес адаптера на шине.",
+        "data": {
+          "host": "Хост шлюза",
+          "port": "Порт шлюза",
+          "unit_id": "Адрес на шине"
+        },
+        "data_description": {
+          "host": "Имя или IP-адрес шлюза Modbus TCP.",
+          "port": "Порт Modbus TCP; 502, если шлюз не требует другого.",
+          "unit_id": "Адрес адаптера на шине Modbus (1…255)."
+        }
+      },
+      "current_address": {
+        "title": "Найти адаптер по другому адресу",
+        "description": "Адаптер не ответил по адресу {target_address}. Укажите его текущий адрес; по документации заводской адрес — 0xF0.",
+        "data": {
+          "current_address": "Текущий адрес на шине"
+        },
+        "data_description": {
+          "current_address": "Адрес, по которому адаптер отвечает сейчас."
+        }
+      },
+      "confirm_transfer": {
+        "title": "Перенести адаптер на новый адрес",
+        "description": "Найден {model} с UID {uid} по адресу {current_address}. Перенести его на адрес {target_address}?",
+        "data": {
+          "confirm": "Перенести адаптер"
+        }
+      },
+      "reconfigure": {
+        "title": "Изменить подключение адаптера",
+        "description": "Выберите, как адаптер должен быть доступен после изменения.",
+        "menu_options": {
+          "reconfigure_serial": "Последовательный порт",
+          "reconfigure_tcp": "Modbus TCP через шлюз"
+        }
+      },
+      "reconfigure_serial": {
+        "title": "Изменить подключение по последовательному порту",
+        "description": "Адаптер использует фиксированные параметры {line}. Выберите порт и адрес на шине.",
+        "data": {
+          "device": "Последовательный порт",
+          "unit_id": "Адрес на шине"
+        },
+        "data_description": {
+          "device": "Порт, к которому подключён адаптер.",
+          "unit_id": "Адрес адаптера на шине Modbus (1…255)."
+        }
+      },
+      "reconfigure_tcp": {
+        "title": "Изменить подключение через шлюз",
+        "description": "Укажите шлюз и адрес адаптера на шине.",
+        "data": {
+          "host": "Хост шлюза",
+          "port": "Порт шлюза",
+          "unit_id": "Адрес на шине"
+        },
+        "data_description": {
+          "host": "Имя или IP-адрес шлюза Modbus TCP.",
+          "port": "Порт Modbus TCP; 502, если шлюз не требует другого.",
+          "unit_id": "Адрес адаптера на шине Modbus (1…255)."
+        }
+      },
+      "reconfigure_confirm": {
+        "title": "Перенести адаптер на новый адрес",
+        "description": "Найден {model} с UID {uid} по адресу {current_address}. Перенести его на адрес {target_address}?",
+        "data": {
+          "confirm": "Перенести адаптер"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Адаптер не ответил по адресу {link}, адрес {address}.",
+      "unsupported_version": "Первая аппаратная версия (0x11) не поддерживается.",
+      "unsupported_device": "Это не адаптер котла ectoControl второй поддерживаемой версии.",
+      "connection_conflict": "Параметры связи {link} конфликтуют с другой записью.",
+      "port_missing": "Последовательное устройство {link} не найдено.",
+      "port_used_by_yaml_hub": "Порт {link} занят хабом {hub} из настройки modbus в configuration.yaml.",
+      "port_held_elsewhere": "Порт {link} уже открыт как {held}.",
+      "cannot_open_link": "Не удалось открыть соединение {link}.",
+      "device_refused_read": "Устройство по адресу {link}, адрес {address}, отклонило чтение.",
+      "different_device": "Устройство по адресу {link}, адрес {address}, не является настроенным адаптером.",
+      "addressing_unavailable": "Смена адреса адаптера недоступна в этом стеке Home Assistant.",
+      "address_transfer_failed": "Адаптер не подтвердил новый адрес {address}."
+    },
+    "abort": {
+      "address_not_confirmed": "Адрес адаптера не изменён.",
+      "reconfigure_cancelled": "Адрес адаптера не изменён."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ch_temperature": {
+        "name": "Температура теплоносителя"
+      },
+      "dhw_temperature": {
+        "name": "Температура ГВС"
+      },
+      "pressure": {
+        "name": "Давление воды"
+      },
+      "dhw_flow": {
+        "name": "Расход ГВС"
+      },
+      "modulation": {
+        "name": "Модуляция"
+      },
+      "outdoor_temperature": {
+        "name": "Уличная температура"
+      },
+      "error_code_main": {
+        "name": "Основной код ошибки"
+      },
+      "error_code_additional": {
+        "name": "Дополнительный код ошибки"
+      },
+      "ch_min_setpoint": {
+        "name": "Минимальная уставка теплоносителя"
+      },
+      "ch_max_setpoint": {
+        "name": "Максимальная уставка теплоносителя"
+      },
+      "dhw_min_setpoint": {
+        "name": "Минимальная уставка ГВС"
+      },
+      "dhw_max_setpoint": {
+        "name": "Максимальная уставка ГВС"
+      },
+      "manufacturer_code": {
+        "name": "Код производителя котла"
+      },
+      "model_code": {
+        "name": "Код модели котла"
+      },
+      "uptime_seconds": {
+        "name": "Время работы адаптера"
+      },
+      "reset_code": {
+        "name": "Код последней перезагрузки"
+      }
+    },
+    "binary_sensor": {
+      "flame": {
+        "name": "Горелка"
+      },
+      "heating": {
+        "name": "Отопление"
+      },
+      "dhw": {
+        "name": "ГВС"
+      },
+      "boiler_connected": {
+        "name": "Связь с котлом"
+      },
+      "boiler_fault": {
+        "name": "Неисправность котла"
+      },
+      "error_flag_maintenance_required": {
+        "name": "Требуется обслуживание"
+      },
+      "error_flag_boiler_locked": {
+        "name": "Котёл заблокирован"
+      },
+      "error_flag_low_water_pressure": {
+        "name": "Низкое давление воды"
+      },
+      "error_flag_ignition_failure": {
+        "name": "Сбой розжига"
+      },
+      "error_flag_low_air_pressure": {
+        "name": "Низкое давление воздуха"
+      },
+      "error_flag_overheat": {
+        "name": "Перегрев"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Адаптер не ответил по адресу {link}, адрес {address}."
+    },
+    "connection_conflict": {
+      "message": "Параметры связи {link} конфликтуют с другой записью."
+    },
+    "unsupported_version": {
+      "message": "Первая аппаратная версия адаптера не поддерживается."
+    },
+    "unsupported_device": {
+      "message": "Это не адаптер котла ectoControl второй поддерживаемой версии."
+    },
+    "different_device": {
+      "message": "У адаптера по адресу {address} UID {found_uid}, ожидался {expected_uid}."
+    }
+  }
+}

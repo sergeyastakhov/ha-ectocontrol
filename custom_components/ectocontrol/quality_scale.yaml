@@ -1,0 +1,150 @@
+rules:
+  action-setup:
+    status: exempt
+    comment: The integration registers no actions.
+  appropriate-polling:
+    status: done
+    comment: The adapter info and boiler measurements are polled every 5 seconds.
+  brands:
+    status: done
+    comment: brand/icon.png and brand/logo.png ship inside the integration.
+  common-modules:
+    status: done
+    comment: Shared entity code lives in entity.py; polling lives in coordinator.py.
+  config-flow:
+    status: done
+    comment: The link and the bus address are configured through the UI, no YAML.
+  config-flow-test-coverage:
+    status: done
+    comment: Every step, error and abort branch of the config flow is covered.
+  dependency-transparency:
+    status: done
+    comment: The protocol lives in ectocontrol-modbus-library on PyPI, pinned exactly.
+  docs-actions:
+    status: exempt
+    comment: The integration provides no actions.
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no conditions.
+  docs-high-level-description:
+    status: done
+  docs-installation-instructions:
+    status: done
+  docs-removal-instructions:
+    status: done
+  docs-triggers:
+    status: exempt
+    comment: The integration provides no triggers.
+  entity-event-setup:
+    status: exempt
+    comment: The adapter is polled; there are no device events to subscribe to.
+  entity-unique-id:
+    status: done
+    comment: Built from the adapter UID and the entity key, independent of the address.
+  has-entity-name:
+    status: done
+  runtime-data:
+    status: done
+    comment: The coordinator lives in entry.runtime_data behind a typed alias.
+  test-before-configure:
+    status: done
+    comment: The flow reads the header through a temporary unit before creating the entry.
+  test-before-setup:
+    status: done
+    comment: Setup raises ConfigEntryNotReady when the adapter is silent.
+  unique-config-entry:
+    status: done
+    comment: The unique id is the adapter UID, so one adapter cannot be added twice.
+  action-exceptions:
+    status: exempt
+    comment: The integration provides no actions.
+  config-entry-unloading:
+    status: done
+    comment: Platforms are unloaded and the coordinator is stopped; the shared connection stays with modbus.
+  docs-configuration-parameters:
+    status: done
+    comment: README documents the connection, bus address and the current-address transfer.
+  docs-installation-parameters:
+    status: done
+    comment: README lists the setup fields of both transports and the fixed 19200 8N1 line settings.
+  entity-unavailable:
+    status: done
+    comment: Entities go unavailable after three failed polls instead of showing stale data.
+  integration-owner:
+    status: done
+    comment: Listed in codeowners.
+  log-when-unavailable:
+    status: done
+    comment: One warning when the adapter goes silent, one info when it answers again.
+  parallel-updates:
+    status: done
+    comment: PARALLEL_UPDATES is zero in every platform.
+  reauthentication-flow:
+    status: exempt
+    comment: The adapter has no credentials; its link is changed through reconfigure.
+  test-coverage:
+    status: done
+    comment: The whole integration is covered by tests.
+  devices:
+    status: done
+    comment: Every entry creates one device with the UID, model, versions and identifiers.
+  diagnostics:
+    status: done
+    comment: Downloadable per entry and device, with the serial path and UID redacted, raw registers and the last exchange error.
+  discovery:
+    status: exempt
+    comment: The adapter is a Modbus unit without a network discovery protocol of its own.
+  discovery-update-info:
+    status: exempt
+    comment: Nothing is discovered, so there is no discovery info to update.
+  docs-data-update:
+    status: done
+    comment: README documents the 5-second poll and the unavailable threshold.
+  docs-examples:
+    status: todo
+    comment: README has no automation examples yet.
+  docs-known-limitations:
+    status: done
+    comment: README lists the unverified boiler behaviour, TCP gateway limits and the tmodbus dependency.
+  docs-supported-devices:
+    status: done
+    comment: README lists the OpenTherm, eBus and Navien second-version adapters and the OpenTherm DIN instance.
+  docs-supported-functions:
+    status: done
+    comment: README describes the measurements, binary states and diagnostic sensors.
+  docs-troubleshooting:
+    status: done
+    comment: README has a troubleshooting section, including the stale translation cache.
+  docs-use-cases:
+    status: todo
+    comment: README has no dedicated use-case section yet.
+  dynamic-devices:
+    status: exempt
+    comment: One entry is one adapter at one address; no runtime discovery is offered.
+  entity-category:
+    status: done
+    comment: Limits, codes, uptime, reset code and connection state are diagnostic.
+  entity-device-class:
+    status: done
+    comment: Measurements use temperature, pressure and volume flow rate; binary states use connectivity, problem and heat.
+  entity-disabled-by-default:
+    status: done
+    comment: Limits, manufacturer/model codes, uptime and reset code are disabled by default.
+  entity-translations:
+    status: done
+    comment: Every entity name comes from strings.json.
+  exception-translations:
+    status: done
+    comment: Setup exceptions carry translation keys and placeholders.
+  icon-translations:
+    status: done
+    comment: icons.json maps every entity translation key to an icon.
+  reconfiguration-flow:
+    status: done
+    comment: Reconfigure changes the link and the address, or moves the adapter after confirmation.
+  repair-issues:
+    status: exempt
+    comment: The integration raises no repair issues.
+  stale-devices:
+    status: exempt
+    comment: The device belongs to the entry and disappears with it.

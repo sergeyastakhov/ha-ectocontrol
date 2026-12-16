@@ -1,0 +1,89 @@
+{
+  "entity": {
+    "sensor": {
+      "ch_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "dhw_temperature": {
+        "default": "mdi:water-boiler"
+      },
+      "pressure": {
+        "default": "mdi:gauge"
+      },
+      "dhw_flow": {
+        "default": "mdi:water-pump"
+      },
+      "modulation": {
+        "default": "mdi:percent"
+      },
+      "outdoor_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "error_code_main": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "error_code_additional": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "ch_min_setpoint": {
+        "default": "mdi:thermometer"
+      },
+      "ch_max_setpoint": {
+        "default": "mdi:thermometer"
+      },
+      "dhw_min_setpoint": {
+        "default": "mdi:thermometer"
+      },
+      "dhw_max_setpoint": {
+        "default": "mdi:thermometer"
+      },
+      "manufacturer_code": {
+        "default": "mdi:factory"
+      },
+      "model_code": {
+        "default": "mdi:tag"
+      },
+      "uptime_seconds": {
+        "default": "mdi:timer-outline"
+      },
+      "reset_code": {
+        "default": "mdi:restart"
+      }
+    },
+    "binary_sensor": {
+      "flame": {
+        "default": "mdi:fire"
+      },
+      "heating": {
+        "default": "mdi:radiator"
+      },
+      "dhw": {
+        "default": "mdi:water-boiler"
+      },
+      "boiler_connected": {
+        "default": "mdi:connection"
+      },
+      "boiler_fault": {
+        "default": "mdi:alert-circle"
+      },
+      "error_flag_maintenance_required": {
+        "default": "mdi:alert"
+      },
+      "error_flag_boiler_locked": {
+        "default": "mdi:alert"
+      },
+      "error_flag_low_water_pressure": {
+        "default": "mdi:alert"
+      },
+      "error_flag_ignition_failure": {
+        "default": "mdi:alert"
+      },
+      "error_flag_low_air_pressure": {
+        "default": "mdi:alert"
+      },
+      "error_flag_overheat": {
+        "default": "mdi:alert"
+      }
+    }
+  }
+}

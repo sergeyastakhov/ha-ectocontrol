@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install --upgrade pip
+      - run: pip install -r requirements_test.txt
+      - name: Check formatting
+        run: ruff format --check .
+      - name: Lint
+        run: ruff check .
+      - name: Check the library imports next to custom_components
+        run: python -c "import ectocontrol_modbus_library as library; print(library.__version__)"
+      - name: Type check
+        run: mypy custom_components scripts
+      - name: Check translations
+        run: python scripts/check_translations.py
+      - name: Check text files and scratch leftovers
+        run: python scripts/check_text.py
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install --upgrade pip
+      - run: pip install -r requirements_test.txt
+      - name: Check the library imports next to custom_components
+        run: python -c "import ectocontrol_modbus_library as library; print(library.__version__)"
+      - name: Run tests
+        run: python -m pytest --cov=custom_components/ectocontrol --cov-report=term-missing
+
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hacs/action@main
+        with:
+          category: integration

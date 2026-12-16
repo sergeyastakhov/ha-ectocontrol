@@ -1,0 +1,220 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add an ectoControl boiler adapter",
+        "description": "Choose how the adapter is connected.",
+        "menu_options": {
+          "serial": "Serial port",
+          "tcp": "Modbus TCP gateway"
+        }
+      },
+      "serial": {
+        "title": "Connect over a serial port",
+        "description": "The adapter uses a fixed {line} link. Pick the port and the bus address.",
+        "data": {
+          "device": "Serial port",
+          "unit_id": "Bus address"
+        },
+        "data_description": {
+          "device": "Port the adapter is connected to.",
+          "unit_id": "Address of the adapter on the Modbus bus (1…255)."
+        }
+      },
+      "tcp": {
+        "title": "Connect over a Modbus TCP gateway",
+        "description": "Enter the gateway and the bus address of the adapter.",
+        "data": {
+          "host": "Gateway host",
+          "port": "Gateway port",
+          "unit_id": "Bus address"
+        },
+        "data_description": {
+          "host": "Host name or IP address of the Modbus TCP gateway.",
+          "port": "Modbus TCP port; 502 unless the gateway says otherwise.",
+          "unit_id": "Address of the adapter on the Modbus bus (1…255)."
+        }
+      },
+      "current_address": {
+        "title": "Find the adapter at another address",
+        "description": "The adapter did not answer at address {target_address}. Enter the address it currently has; the documented factory address is 0xF0.",
+        "data": {
+          "current_address": "Current bus address"
+        },
+        "data_description": {
+          "current_address": "Address where the adapter answers now."
+        }
+      },
+      "confirm_transfer": {
+        "title": "Move the adapter to the new address",
+        "description": "Found {model} with UID {uid} at address {current_address}. Move it to {target_address}?",
+        "data": {
+          "confirm": "Move the adapter"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the adapter connection",
+        "description": "Choose how the adapter should be reached after the change.",
+        "menu_options": {
+          "reconfigure_serial": "Serial port",
+          "reconfigure_tcp": "Modbus TCP gateway"
+        }
+      },
+      "reconfigure_serial": {
+        "title": "Change the serial connection",
+        "description": "The adapter uses a fixed {line} link. Pick the port and the bus address.",
+        "data": {
+          "device": "Serial port",
+          "unit_id": "Bus address"
+        },
+        "data_description": {
+          "device": "Port the adapter is connected to.",
+          "unit_id": "Address of the adapter on the Modbus bus (1…255)."
+        }
+      },
+      "reconfigure_tcp": {
+        "title": "Change the network connection",
+        "description": "Enter the gateway and the bus address of the adapter.",
+        "data": {
+          "host": "Gateway host",
+          "port": "Gateway port",
+          "unit_id": "Bus address"
+        },
+        "data_description": {
+          "host": "Host name or IP address of the Modbus TCP gateway.",
+          "port": "Modbus TCP port; 502 unless the gateway says otherwise.",
+          "unit_id": "Address of the adapter on the Modbus bus (1…255)."
+        }
+      },
+      "reconfigure_confirm": {
+        "title": "Move the adapter to the new address",
+        "description": "Found {model} with UID {uid} at address {current_address}. Move it to {target_address}?",
+        "data": {
+          "confirm": "Move the adapter"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The adapter did not answer at {link}, address {address}.",
+      "unsupported_version": "The first hardware version (0x11) is not supported.",
+      "unsupported_device": "This is not an ectoControl boiler adapter of a supported second version.",
+      "connection_conflict": "The settings of {link} conflict with another entry.",
+      "port_missing": "Serial device {link} was not found.",
+      "port_used_by_yaml_hub": "The port {link} is used by the YAML modbus hub {hub}.",
+      "port_held_elsewhere": "The port {link} is already open as {held}.",
+      "cannot_open_link": "Could not open the connection {link}.",
+      "device_refused_read": "The device at {link}, address {address}, refused the read.",
+      "different_device": "The device at {link}, address {address}, is not the configured adapter.",
+      "addressing_unavailable": "Changing the adapter address is unavailable with this Home Assistant stack.",
+      "address_transfer_failed": "The adapter did not confirm the new address {address}."
+    },
+    "abort": {
+      "address_not_confirmed": "The adapter address was not changed.",
+      "reconfigure_cancelled": "The adapter address was not changed."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ch_temperature": {
+        "name": "Flow temperature"
+      },
+      "dhw_temperature": {
+        "name": "DHW temperature"
+      },
+      "pressure": {
+        "name": "Water pressure"
+      },
+      "dhw_flow": {
+        "name": "DHW flow"
+      },
+      "modulation": {
+        "name": "Modulation"
+      },
+      "outdoor_temperature": {
+        "name": "Outdoor temperature"
+      },
+      "error_code_main": {
+        "name": "Main error code"
+      },
+      "error_code_additional": {
+        "name": "Additional error code"
+      },
+      "ch_min_setpoint": {
+        "name": "CH minimum setpoint"
+      },
+      "ch_max_setpoint": {
+        "name": "CH maximum setpoint"
+      },
+      "dhw_min_setpoint": {
+        "name": "DHW minimum setpoint"
+      },
+      "dhw_max_setpoint": {
+        "name": "DHW maximum setpoint"
+      },
+      "manufacturer_code": {
+        "name": "Boiler manufacturer code"
+      },
+      "model_code": {
+        "name": "Boiler model code"
+      },
+      "uptime_seconds": {
+        "name": "Adapter uptime"
+      },
+      "reset_code": {
+        "name": "Last reset code"
+      }
+    },
+    "binary_sensor": {
+      "flame": {
+        "name": "Flame"
+      },
+      "heating": {
+        "name": "Heating"
+      },
+      "dhw": {
+        "name": "DHW"
+      },
+      "boiler_connected": {
+        "name": "Boiler connected"
+      },
+      "boiler_fault": {
+        "name": "Boiler fault"
+      },
+      "error_flag_maintenance_required": {
+        "name": "Maintenance required"
+      },
+      "error_flag_boiler_locked": {
+        "name": "Boiler locked"
+      },
+      "error_flag_low_water_pressure": {
+        "name": "Low water pressure"
+      },
+      "error_flag_ignition_failure": {
+        "name": "Ignition failure"
+      },
+      "error_flag_low_air_pressure": {
+        "name": "Low air pressure"
+      },
+      "error_flag_overheat": {
+        "name": "Overheat"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "The adapter did not answer at {link}, address {address}."
+    },
+    "connection_conflict": {
+      "message": "The settings of {link} conflict with another entry."
+    },
+    "unsupported_version": {
+      "message": "The first hardware version of the adapter is not supported."
+    },
+    "unsupported_device": {
+      "message": "This device is not an ectoControl boiler adapter of a supported second version."
+    },
+    "different_device": {
+      "message": "The adapter at address {address} has UID {found_uid}; expected {expected_uid}."
+    }
+  }
+}
