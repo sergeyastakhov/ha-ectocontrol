@@ -14,11 +14,13 @@
         "description": "The adapter uses a fixed {line} link. Pick the port and the bus address.",
         "data": {
           "device": "Serial port",
-          "unit_id": "Bus address"
+          "unit_id": "Bus address",
+          "search_address": "Search for the adapter address"
         },
         "data_description": {
           "device": "Port the adapter is connected to.",
-          "unit_id": "Address of the adapter on the Modbus bus (1…255)."
+          "unit_id": "Address of the adapter on the Modbus bus (1…255).",
+          "search_address": "Broadcast a 0x46 request. Use only when one adapter is on the bus."
         }
       },
       "tcp": {
@@ -107,7 +109,11 @@
       "different_device": "The device at {link}, address {address}, is not the configured adapter.",
       "addressing_unavailable": "Changing the adapter address is unavailable with this Home Assistant stack.",
       "address_change_failed": "The adapter address change failed.",
-      "address_transfer_failed": "The adapter did not confirm the new address {address}."
+      "address_transfer_failed": "The adapter did not confirm the new address {address}.",
+      "broadcast_unavailable": "Broadcast address search is unavailable on {link}.",
+      "broadcast_no_answer": "No adapter answered the broadcast search on {link}.",
+      "broadcast_invalid_address": "The broadcast search returned an invalid address.",
+      "broadcast_failed": "The broadcast search failed on {link}."
     },
     "abort": {
       "address_not_confirmed": "The adapter address was not changed.",

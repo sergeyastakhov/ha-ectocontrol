@@ -29,6 +29,7 @@ UID = "C347B7"
 SETUP_UNIT = "custom_components.ectocontrol.async_get_unit"
 FLOW_HEADER = "custom_components.ectocontrol.config_flow.async_read_header_at"
 FLOW_CHANGE = "custom_components.ectocontrol.config_flow.async_change_address_at"
+FLOW_SEARCH = "custom_components.ectocontrol.config_flow.async_find_adapter_at"
 
 
 def seed_unit(
@@ -124,6 +125,13 @@ def header_reader() -> Generator[AsyncMock]:
     with patch(FLOW_HEADER, new_callable=AsyncMock) as read:
         read.side_effect = lambda hass, data, unit_id: make_header(unit_id)
         yield read
+
+
+@pytest.fixture
+def search_reader() -> Generator[AsyncMock]:
+    """Answer the optional broadcast search; tests supply the result."""
+    with patch(FLOW_SEARCH, new_callable=AsyncMock) as search:
+        yield search
 
 
 @pytest.fixture

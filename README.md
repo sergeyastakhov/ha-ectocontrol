@@ -47,11 +47,18 @@ The setup is entirely through the UI; there is no YAML configuration.
 3. Enter the bus address (`1…255`, default `1`). The integration reads the adapter header before
    creating the entry and refuses the first hardware version or any other device type.
 
+   For a serial port the form also offers an optional **Search for the adapter address** choice.
+   It broadcasts `0x46` and works only when one adapter is on the bus; the form warns about that
+   and never enables the search automatically. A successful search shows the same form again with
+   the found address filled in and still editable. The search is not offered for a Modbus TCP
+   gateway, RTU over TCP, or a non-tmodbus backend, and it is not offered during reconfiguration.
+
 If the adapter does not answer at the chosen address, the flow offers to find it at its current
-address. The documented factory address is `0xF0`; the tested unit was already at `1`, so the
+address. The documented factory address is 240 (`0xF0`); the tested unit was already at `1`, so the
 current-address field is editable. After an explicit confirmation the integration writes `0x47` to
 that current address and verifies the new address by reading the header and comparing the UID. The
-write is never broadcast. There is no automatic address search.
+write is never broadcast. The optional broadcast search described above is the only address search
+and runs only when selected.
 
 Changing the address is a privileged operation: it uses the tmodbus client hidden behind
 `TmodbusUnit._client`. If that client is unavailable in another Home Assistant version, address
@@ -116,6 +123,8 @@ with the link, versions, the last error and an explicit raw-read error.
   is available.
 - A gateway that does not forward the extended Modbus functions `0x46`/`0x47` may refuse address
   operations.
+- Broadcast address search is available only for a serial tmodbus RTU link; the TCP gateway form
+  does not offer it and falls back to manual address entry.
 - The library's OpenTherm-specific error flags are not created for eBus and Navien.
 - Translation keys can appear as bare text in the UI after an update until the browser cache is
   hard-reloaded. The keys and their placeholders are stable, but a hard page reload is required; a

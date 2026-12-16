@@ -15,6 +15,7 @@ CONF_UNIT_ID: Final = "unit_id"
 CONF_UID: Final = "uid"
 CONF_CURRENT_ADDRESS: Final = "current_address"
 CONF_CONFIRM: Final = "confirm"
+CONF_SEARCH_ADDRESS: Final = "search_address"
 
 TYPE_SERIAL: Final = "serial"
 TYPE_TCP: Final = "tcp"

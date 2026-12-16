@@ -30,6 +30,7 @@ from homeassistant.helpers.selector import (
 )
 from modbus_connection import ModbusConnectionError, ModbusError, ModbusExceptionError
 from probatio import Schema
+from tmodbus.exceptions import TModbusError
 
 from .const import (
     ADDRESS_COMMIT_DELAY_SECONDS,
@@ -37,6 +38,7 @@ from .const import (
     ADDRESS_MIN,
     CONF_CONFIRM,
     CONF_CURRENT_ADDRESS,
+    CONF_SEARCH_ADDRESS,
     CONF_TYPE,
     CONF_UID,
     CONF_UNIT_ID,
@@ -52,7 +54,9 @@ from .const import (
     TYPE_TCP,
 )
 from .helpers import (
+    InvalidBroadcastAddressError,
     async_change_address_at,
+    async_find_adapter_at,
     async_read_header_at,
     create_link_label,
     create_title,
@@ -93,7 +97,7 @@ def _number(minimum: int, maximum: int) -> probatio.All[int]:
     )
 
 
-def _link_schema(transport: Transport) -> Schema:
+def _link_schema(transport: Transport, *, add: bool = True) -> Schema:
     """The form that collects the link to the adapter."""
     fields: dict[Any, Any] = {}
     if transport.key == TYPE_SERIAL:
@@ -104,6 +108,8 @@ def _link_schema(transport: Transport) -> Schema:
     fields[probatio.Required(CONF_UNIT_ID, default=DEFAULT_UNIT_ID)] = _number(
         ADDRESS_MIN, ADDRESS_MAX
     )
+    if transport.key == TYPE_SERIAL and add:
+        fields[probatio.Optional(CONF_SEARCH_ADDRESS, default=False)] = BooleanSelector()
     return Schema(fields)
 
 
@@ -198,6 +204,12 @@ class EctocontrolConfigFlow(ConfigFlow, domain=DOMAIN):
         self._form_placeholders = {}
         if user_input is not None:
             data = self._build_data(transport, user_input)
+            if (
+                not reconfigure
+                and transport.key == TYPE_SERIAL
+                and bool(user_input.get(CONF_SEARCH_ADDRESS))
+            ):
+                return await self._async_search_link(transport, user_input, data)
             if reconfigure:
                 assert entry is not None  # noqa: S101 - reconfigure has an entry
                 result = await self._async_submit_reconfigure(entry, data)
@@ -229,7 +241,10 @@ class EctocontrolConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Show the link form, keeping submitted values after an error."""
         step_id = LINK_STEP_IDS[transport.key] if reconfigure else transport.key
-        schema = _serial_schema() if transport.key == TYPE_SERIAL else _tcp_schema()
+        if reconfigure:
+            schema = _link_schema(transport, add=False)
+        else:
+            schema = _serial_schema() if transport.key == TYPE_SERIAL else _tcp_schema()
         suggested = user_input
         if reconfigure and suggested is None:
             suggested = self._get_reconfigure_entry().data
@@ -244,6 +259,67 @@ class EctocontrolConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=self._form_errors or None,
             description_placeholders=descriptions or None,
         )
+
+    async def _async_search_link(
+        self,
+        transport: Transport,
+        user_input: Mapping[str, Any],
+        data: Mapping[str, Any],
+    ) -> ConfigFlowResult:
+        """Find the adapter by broadcast, then show the link form again."""
+        search_input = {**user_input, CONF_SEARCH_ADDRESS: False}
+        error_key: str | None = None
+        placeholders: dict[str, str] = {}
+        try:
+            address, header = await async_find_adapter_at(
+                self.hass,
+                data,
+                int(data[CONF_UNIT_ID]),
+            )
+        except (
+            InvalidBroadcastAddressError,
+            AddressingUnavailableError,
+            ModbusConnectionError,
+            TimeoutError,
+            ModbusError,
+            TModbusError,
+            HomeAssistantError,
+        ) as err:
+            error_key, placeholders = self._search_error(data, err)
+        else:
+            type_error = self._header_error(header)
+            if type_error is not None:
+                error_key = type_error
+            else:
+                search_input[CONF_UNIT_ID] = address
+        if error_key is not None:
+            self._form_errors = {"base": error_key}
+            if placeholders:
+                self._form_placeholders = placeholders
+        return self._show_link_form(transport, search_input, reconfigure=False)
+
+    def _search_error(
+        self,
+        data: Mapping[str, Any],
+        err: Exception,
+    ) -> tuple[str, dict[str, str]]:
+        """Translate a broadcast search failure into a form error."""
+        link = {"link": create_link_label(data)}
+        if isinstance(err, InvalidBroadcastAddressError):
+            return "broadcast_invalid_address", {}
+        if isinstance(err, AddressingUnavailableError):
+            return "broadcast_unavailable", link
+        if isinstance(err, ModbusConnectionError):
+            error, extra = self._link_error(data)
+            return error, {**link, **extra}
+        if isinstance(err, TimeoutError):
+            return "broadcast_no_answer", link
+        if isinstance(err, (ModbusError, TModbusError)):
+            return "broadcast_failed", link
+        if isinstance(err, HomeAssistantError):
+            return "connection_conflict", link
+        message = f"unexpected search error: {err!r}"  # pragma: no cover
+        raise TypeError(message)  # pragma: no cover
 
     async def _async_submit_add(self, data: Mapping[str, Any]) -> ConfigFlowResult | None:
         """Validate a new adapter, or start the current-address fallback."""

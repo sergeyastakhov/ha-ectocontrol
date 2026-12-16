@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, patch
 
+import pytest
 from ectocontrol_modbus_library import DeviceHeader
 from homeassistant.const import CONF_DEVICE, CONF_HOST, CONF_PORT
 
@@ -14,7 +15,9 @@ from custom_components.ectocontrol.const import CONF_TYPE, CONF_UNIT_ID, TYPE_SE
 from custom_components.ectocontrol.helpers import (
     CONNECTIONS_STORE,
     YAML_HUBS_STORE,
+    InvalidBroadcastAddressError,
     async_change_address_at,
+    async_find_adapter_at,
     async_read_header_at,
     create_link_label,
     create_modbus_params,
@@ -77,6 +80,93 @@ async def test_change_address_helper_calls_the_library(
         await async_change_address_at(hass, TCP, 1, 5, 0.0)
 
     change.assert_awaited_once_with(mock_unit, 5, commit_delay=0.0)
+
+
+async def test_find_adapter_helper_keeps_the_connection_for_the_header(
+    hass: HomeAssistant,
+) -> None:
+    """The header is read while the search hold is still active."""
+    events: list[tuple[str, int]] = []
+    header = DeviceHeader(uid=0xC347B7, bus_address=5, device_type=0x14, channel_count=0)
+
+    @asynccontextmanager
+    async def temporary(_hass: Any, _params: Any, unit_id: int) -> Any:
+        events.append(("enter", unit_id))
+        try:
+            yield SimpleNamespace(unit_id=unit_id)
+        finally:
+            events.append(("exit", unit_id))
+
+    async def broadcast(unit: Any) -> int:
+        events.append(("broadcast", unit.unit_id))
+        return 5
+
+    async def read_header(unit: Any) -> DeviceHeader:
+        events.append(("header", unit.unit_id))
+        return header
+
+    with (
+        patch(
+            "custom_components.ectocontrol.helpers.async_get_temporary_unit",
+            temporary,
+        ),
+        patch(
+            "custom_components.ectocontrol.helpers.async_read_broadcast_address",
+            broadcast,
+        ),
+        patch(
+            "custom_components.ectocontrol.helpers.async_read_header",
+            read_header,
+        ),
+    ):
+        address, found = await async_find_adapter_at(hass, SERIAL, 9)
+
+    assert address == 5
+    assert found is header
+    assert events == [
+        ("enter", 9),
+        ("broadcast", 9),
+        ("enter", 5),
+        ("header", 5),
+        ("exit", 5),
+        ("exit", 9),
+    ]
+
+
+async def test_find_adapter_helper_rejects_an_invalid_address(
+    hass: HomeAssistant,
+) -> None:
+    """Address 0 is not accepted and no header is read for it."""
+    entered: list[int] = []
+
+    @asynccontextmanager
+    async def temporary(_hass: Any, _params: Any, unit_id: int) -> Any:
+        entered.append(unit_id)
+        yield SimpleNamespace(unit_id=unit_id)
+
+    async def broadcast(_unit: Any) -> int:
+        return 0
+
+    with (
+        patch(
+            "custom_components.ectocontrol.helpers.async_get_temporary_unit",
+            temporary,
+        ),
+        patch(
+            "custom_components.ectocontrol.helpers.async_read_broadcast_address",
+            broadcast,
+        ),
+        patch(
+            "custom_components.ectocontrol.helpers.async_read_header",
+            new_callable=AsyncMock,
+        ) as read_header,
+        pytest.raises(InvalidBroadcastAddressError) as caught,
+    ):
+        await async_find_adapter_at(hass, SERIAL, 9)
+
+    assert caught.value.address == 0
+    assert entered == [9]
+    read_header.assert_not_awaited()
 
 
 def test_params_are_built_from_the_selected_transport() -> None:

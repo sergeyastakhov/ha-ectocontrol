@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ha-ectocontrol"
-version = "0.1.1"
+version = "0.2.0"
 description = "Home Assistant integration for ectoControl boiler adapters"
 requires-python = ">=3.14"
 license = "MIT"

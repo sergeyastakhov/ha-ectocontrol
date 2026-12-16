@@ -12,11 +12,20 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_DEVICE, CONF_HOST, CONF_PORT
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
-from modbus_connection import ModbusConnectionError, ModbusExceptionError, ModbusTimeoutError
+from homeassistant.helpers import config_validation as cv
+from modbus_connection import (
+    ModbusConnectionError,
+    ModbusError,
+    ModbusExceptionError,
+    ModbusTimeoutError,
+)
+from probatio import to_field_list
+from tmodbus.exceptions import TModbusError
 
 from custom_components.ectocontrol.const import (
     CONF_CONFIRM,
     CONF_CURRENT_ADDRESS,
+    CONF_SEARCH_ADDRESS,
     CONF_TYPE,
     CONF_UID,
     CONF_UNIT_ID,
@@ -25,8 +34,11 @@ from custom_components.ectocontrol.const import (
     TYPE_SERIAL,
     TYPE_TCP,
 )
+from custom_components.ectocontrol.helpers import InvalidBroadcastAddressError
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from homeassistant.core import HomeAssistant
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -76,6 +88,18 @@ def _timeout_for(target: int, header_factory: Any, changed: dict[str, bool]) -> 
     return read
 
 
+def _field_values(schema: Any) -> dict[str, Any]:
+    """Return the values the frontend receives for a form."""
+    fields = to_field_list(schema, custom_serializer=cv.custom_serializer)
+    return {
+        field["name"]: (field.get("description") or {}).get(
+            "suggested_value",
+            field.get("default"),
+        )
+        for field in fields
+    }
+
+
 async def test_first_step_is_a_menu(hass: HomeAssistant) -> None:
     """Both links are offered without a preselected option."""
     result = await _start(hass)
@@ -111,6 +135,140 @@ async def test_serial_entry_is_created(hass: HomeAssistant) -> None:
         CONF_UNIT_ID: 1,
         CONF_UID: UID,
     }
+
+
+async def test_serial_form_offers_an_optional_search(hass: HomeAssistant) -> None:
+    """The serial add form has an off-by-default broadcast search choice."""
+    result = await _open_link(hass, TYPE_SERIAL)
+
+    fields = _field_values(result["data_schema"])
+    assert fields[CONF_SEARCH_ADDRESS] is False
+    assert fields[CONF_UNIT_ID] == 1
+
+
+async def test_tcp_form_has_no_broadcast_search(hass: HomeAssistant) -> None:
+    """The TCP gateway form never offers the serial-only search."""
+    result = await _open_link(hass, TYPE_TCP)
+
+    fields = _field_values(result["data_schema"])
+    assert CONF_SEARCH_ADDRESS not in fields
+
+
+async def test_reconfigure_serial_form_has_no_broadcast_search(
+    hass: HomeAssistant,
+    mock_entry: MockConfigEntry,
+) -> None:
+    """Reconfiguration does not offer the search."""
+    mock_entry.add_to_hass(hass)
+
+    result = await _open_reconfigure(hass, mock_entry, "reconfigure_serial")
+
+    fields = _field_values(result["data_schema"])
+    assert CONF_SEARCH_ADDRESS not in fields
+
+
+async def test_serial_search_prefills_the_found_address(
+    hass: HomeAssistant,
+    header_reader: AsyncMock,
+    header_factory: Any,
+    search_reader: AsyncMock,
+) -> None:
+    """A successful search reopens the form with the found address."""
+    search_reader.return_value = (5, header_factory(5))
+    result = await _open_link(hass, TYPE_SERIAL)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_DEVICE: "/dev/ttyUSB0", CONF_SEARCH_ADDRESS: True},
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == TYPE_SERIAL
+    fields = _field_values(result["data_schema"])
+    assert fields[CONF_UNIT_ID] == 5
+    assert fields[CONF_SEARCH_ADDRESS] is False
+    assert search_reader.await_count == 1
+    assert not hass.config_entries.async_entries(DOMAIN)
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_DEVICE: "/dev/ttyUSB0", CONF_UNIT_ID: 7, CONF_SEARCH_ADDRESS: False},
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_UNIT_ID] == 7
+    header_reader.assert_awaited_once()
+    assert header_reader.await_args.args[2] == 7
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (AddressingUnavailableError(), "broadcast_unavailable"),
+        (TimeoutError(), "broadcast_no_answer"),
+        (TModbusError("bad answer"), "broadcast_failed"),
+        (ModbusError("bad answer"), "broadcast_failed"),
+        (HomeAssistantError("link taken"), "connection_conflict"),
+        (InvalidBroadcastAddressError(0), "broadcast_invalid_address"),
+    ],
+)
+async def test_search_errors_keep_manual_input(
+    hass: HomeAssistant,
+    search_reader: AsyncMock,
+    error: Exception,
+    expected: str,
+) -> None:
+    """Every failed search returns to the serial form without creating an entry."""
+    search_reader.side_effect = error
+    result = await _open_link(hass, TYPE_SERIAL)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_DEVICE: "/dev/ttyUSB1", CONF_UNIT_ID: 7, CONF_SEARCH_ADDRESS: True},
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == TYPE_SERIAL
+    assert result["errors"] == {"base": expected}
+    fields = _field_values(result["data_schema"])
+    assert fields[CONF_UNIT_ID] == 7
+    assert fields[CONF_SEARCH_ADDRESS] is False
+    assert not hass.config_entries.async_entries(DOMAIN)
+    search_reader.assert_awaited_once()
+
+
+async def test_search_connection_error_names_the_port(
+    hass: HomeAssistant,
+    search_reader: AsyncMock,
+    tmp_path: Path,
+) -> None:
+    """A link that cannot be opened reports the missing serial device."""
+    missing = tmp_path / "missing-port"
+    search_reader.side_effect = ModbusConnectionError()
+    result = await _open_link(hass, TYPE_SERIAL)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_DEVICE: str(missing), CONF_SEARCH_ADDRESS: True},
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "port_missing"}
+
+
+async def test_search_unsupported_device_is_rejected(
+    hass: HomeAssistant,
+    search_reader: AsyncMock,
+    header_factory: Any,
+) -> None:
+    """A broadcast answer from an unsupported adapter is not prefilled."""
+    search_reader.return_value = (5, header_factory(5, device_type=0x11))
+    result = await _open_link(hass, TYPE_SERIAL)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_DEVICE: "/dev/ttyUSB0", CONF_SEARCH_ADDRESS: True},
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "unsupported_version"}
+    assert not hass.config_entries.async_entries(DOMAIN)
 
 
 async def test_address_255_is_accepted(

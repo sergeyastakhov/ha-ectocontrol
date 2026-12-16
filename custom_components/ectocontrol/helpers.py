@@ -8,12 +8,15 @@ from typing import TYPE_CHECKING, Any, Final
 from ectocontrol_modbus_library import (
     DeviceHeader,
     async_change_address,
+    async_read_broadcast_address,
     async_read_header,
 )
 from homeassistant.components.modbus import async_get_temporary_unit
 from homeassistant.const import CONF_DEVICE, CONF_HOST, CONF_PORT
 
 from .const import (
+    ADDRESS_MAX,
+    ADDRESS_MIN,
     CONF_TYPE,
     MODEL_BY_DEVICE_TYPE,
     TYPE_SERIAL,
@@ -28,6 +31,15 @@ if TYPE_CHECKING:
 
 CONNECTIONS_STORE = "modbus_connections"
 YAML_HUBS_STORE = "modbus"
+
+
+class InvalidBroadcastAddressError(Exception):
+    """The broadcast response did not contain a device address."""
+
+    def __init__(self, address: int) -> None:
+        """Remember the unusable address."""
+        self.address = address
+        super().__init__(f"broadcast address {address} is outside the device range")
 
 
 def create_modbus_params(data: Mapping[str, Any]) -> ModbusTcpParams | ModbusSerialParams:
@@ -76,6 +88,22 @@ async def async_change_address_at(
         current_address,
     ) as unit:
         await async_change_address(unit, new_address, commit_delay=commit_delay)
+
+
+async def async_find_adapter_at(
+    hass: HomeAssistant,
+    data: Mapping[str, Any],
+    unit_id: int,
+) -> tuple[int, DeviceHeader]:
+    """Find an adapter by broadcast, then verify its header on the same link."""
+    params = create_modbus_params(data)
+    async with async_get_temporary_unit(hass, params, unit_id) as search_unit:
+        address = await async_read_broadcast_address(search_unit)
+        if not ADDRESS_MIN <= address <= ADDRESS_MAX:
+            raise InvalidBroadcastAddressError(address)
+        async with async_get_temporary_unit(hass, params, address) as target_unit:
+            header = await async_read_header(target_unit)
+    return address, header
 
 
 def serial_port_exists(data: Mapping[str, Any]) -> bool:
