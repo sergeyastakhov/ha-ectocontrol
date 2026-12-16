@@ -37,7 +37,7 @@
       },
       "current_address": {
         "title": "Find the adapter at another address",
-        "description": "The adapter did not answer at address {target_address}. Enter the address it currently has; the documented factory address is 0xF0.",
+        "description": "The adapter did not answer at address {target_address}. Enter the address it currently has; the documented factory address is 240 (0xF0).",
         "data": {
           "current_address": "Current bus address"
         },
