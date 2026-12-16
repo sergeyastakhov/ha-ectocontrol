@@ -10,7 +10,7 @@ tmodbus==0.6.2
 pytest-homeassistant-custom-component==0.13.375
 
 # The runtime dependency, pinned exactly as the manifest pins it.
-ectocontrol-modbus-library==0.1.0
+ectocontrol-modbus-library==0.1.1
 
 ruff>=0.14
 mypy>=1.19

@@ -33,7 +33,7 @@ Install the repository through the
 [Marketplace](https://www.home-assistant.io/integrations/marketplace): add
 `https://github.com/sergeyastakhov/ha-ectocontrol`, install **ectoControl**, and restart Home
 Assistant. The integration requires Home Assistant 2026.10.4 or newer and the built-in `modbus`
-integration; `ectocontrol-modbus-library==0.1.0` is installed automatically.
+integration; the protocol library is installed automatically.
 
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ectocontrol)
 

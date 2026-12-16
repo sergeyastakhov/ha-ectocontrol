@@ -477,7 +477,7 @@ class EctocontrolConfigFlow(ConfigFlow, domain=DOMAIN):
         except AddressingUnavailableError as err:
             raise _FlowError("addressing_unavailable") from err
         except EctocontrolError as err:
-            raise _FlowError("addressing_unavailable") from err
+            raise _FlowError("address_change_failed") from err
         except HomeAssistantError as err:
             raise _FlowError(
                 "connection_conflict",

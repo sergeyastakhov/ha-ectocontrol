@@ -765,8 +765,9 @@ async def test_reconfigure_current_type_unsupported(
 @pytest.mark.parametrize(
     ("error", "expected"),
     [
-        (EctocontrolError("library error"), "addressing_unavailable"),
+        (EctocontrolError("library error"), "address_change_failed"),
         (HomeAssistantError("conflict"), "connection_conflict"),
+        (ModbusConnectionError(), "cannot_connect"),
         (ModbusTimeoutError(), "cannot_connect"),
     ],
 )

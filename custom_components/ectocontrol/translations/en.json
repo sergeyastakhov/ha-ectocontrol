@@ -106,6 +106,7 @@
       "device_refused_read": "The device at {link}, address {address}, refused the read.",
       "different_device": "The device at {link}, address {address}, is not the configured adapter.",
       "addressing_unavailable": "Changing the adapter address is unavailable with this Home Assistant stack.",
+      "address_change_failed": "The adapter address change failed.",
       "address_transfer_failed": "The adapter did not confirm the new address {address}."
     },
     "abort": {

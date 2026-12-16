@@ -20,17 +20,22 @@ class EctocontrolEntity(CoordinatorEntity[EctocontrolCoordinator]):
         entry = coordinator.config_entry
         uid = coordinator.uid
         info = coordinator.data.info if coordinator.data is not None else None
-        device_info = DeviceInfo(
+        self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, uid)},
             manufacturer=MANUFACTURER,
             model=MODEL_BY_DEVICE_TYPE.get(coordinator.header.device_type, "adapter"),
             model_id=f"0x{coordinator.header.device_type:02X}",
             name=entry.title,
             serial_number=uid,
+            hw_version=(
+                str(info.hardware_version)
+                if info is not None and info.hardware_version is not None
+                else None
+            ),
+            sw_version=(
+                str(info.software_version)
+                if info is not None and info.software_version is not None
+                else None
+            ),
         )
-        if info is not None and info.hardware_version is not None:
-            device_info["hw_version"] = str(info.hardware_version)
-        if info is not None and info.software_version is not None:
-            device_info["sw_version"] = str(info.software_version)
         self._attr_unique_id = f"{uid}_{key}"
-        self._attr_device_info = device_info

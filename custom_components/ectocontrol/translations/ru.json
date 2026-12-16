@@ -106,6 +106,7 @@
       "device_refused_read": "Устройство по адресу {link}, адрес {address}, отклонило чтение.",
       "different_device": "Устройство по адресу {link}, адрес {address}, не является настроенным адаптером.",
       "addressing_unavailable": "Смена адреса адаптера недоступна в этом стеке Home Assistant.",
+      "address_change_failed": "Смена адреса адаптера не удалась.",
       "address_transfer_failed": "Адаптер не подтвердил новый адрес {address}."
     },
     "abort": {
