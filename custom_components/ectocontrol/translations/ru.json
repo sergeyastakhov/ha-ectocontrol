@@ -176,6 +176,60 @@
         "name": "Код последней перезагрузки"
       }
     },
+    "number": {
+      "ch_setpoint": {
+        "name": "Уставка теплоносителя"
+      },
+      "ch_failsafe_setpoint": {
+        "name": "Аварийная уставка теплоносителя"
+      },
+      "ch_min_setpoint": {
+        "name": "Минимальная уставка теплоносителя"
+      },
+      "ch_max_setpoint": {
+        "name": "Максимальная уставка теплоносителя"
+      },
+      "dhw_min_setpoint": {
+        "name": "Минимальная уставка ГВС"
+      },
+      "dhw_max_setpoint": {
+        "name": "Максимальная уставка ГВС"
+      },
+      "dhw_setpoint": {
+        "name": "Уставка ГВС"
+      },
+      "max_modulation": {
+        "name": "Максимальная модуляция"
+      }
+    },
+    "select": {
+      "external_connection": {
+        "name": "Внешнее подключение",
+        "state": {
+          "adapter_to_boiler": "Адаптер к котлу",
+          "boiler_to_external": "Котёл к внешнему устройству"
+        }
+      }
+    },
+    "switch": {
+      "heating_mode": {
+        "name": "Режим отопления"
+      },
+      "dhw_mode": {
+        "name": "Режим ГВС"
+      },
+      "second_circuit_mode": {
+        "name": "Режим второго контура"
+      }
+    },
+    "button": {
+      "reset_boiler_errors": {
+        "name": "Сбросить ошибки котла"
+      },
+      "reboot_adapter": {
+        "name": "Перезагрузить адаптер"
+      }
+    },
     "binary_sensor": {
       "flame": {
         "name": "Горелка"
@@ -227,6 +281,21 @@
     },
     "different_device": {
       "message": "У адаптера по адресу {address} UID {found_uid}, ожидался {expected_uid}."
+    },
+    "write_failed": {
+      "message": "Не удалось записать настройку котла."
+    },
+    "value_out_of_range": {
+      "message": "Значение вне допустимого диапазона."
+    },
+    "settings_unavailable": {
+      "message": "Текущие настройки адаптера недоступны; попробуйте снова."
+    },
+    "command_failed": {
+      "message": "Команда котла завершилась ошибкой с кодом {code}."
+    },
+    "command_timeout": {
+      "message": "Команда котла не завершилась за отведённое время."
     }
   }
 }

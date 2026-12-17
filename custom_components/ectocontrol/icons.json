@@ -84,6 +84,56 @@
       "error_flag_overheat": {
         "default": "mdi:alert"
       }
+    },
+    "number": {
+      "ch_setpoint": {
+        "default": "mdi:thermometer"
+      },
+      "ch_failsafe_setpoint": {
+        "default": "mdi:thermometer-alert"
+      },
+      "ch_min_setpoint": {
+        "default": "mdi:thermometer-low"
+      },
+      "ch_max_setpoint": {
+        "default": "mdi:thermometer-high"
+      },
+      "dhw_min_setpoint": {
+        "default": "mdi:water-boiler"
+      },
+      "dhw_max_setpoint": {
+        "default": "mdi:water-boiler"
+      },
+      "dhw_setpoint": {
+        "default": "mdi:water-boiler"
+      },
+      "max_modulation": {
+        "default": "mdi:percent"
+      }
+    },
+    "select": {
+      "external_connection": {
+        "default": "mdi:link-variant"
+      }
+    },
+    "switch": {
+      "heating_mode": {
+        "default": "mdi:radiator"
+      },
+      "dhw_mode": {
+        "default": "mdi:water-boiler"
+      },
+      "second_circuit_mode": {
+        "default": "mdi:radiator"
+      }
+    },
+    "button": {
+      "reset_boiler_errors": {
+        "default": "mdi:alert-circle"
+      },
+      "reboot_adapter": {
+        "default": "mdi:restart"
+      }
     }
   }
 }

@@ -41,10 +41,15 @@ MODEL_BY_DEVICE_TYPE: Final = {
 SUPPORTED_DEVICE_TYPES: Final = frozenset(MODEL_BY_DEVICE_TYPE)
 
 SCAN_INTERVAL: Final = 5
+SETTINGS_EVERY: Final = 12
 MAX_CONSECUTIVE_FAILURES: Final = 3
 ADDRESS_COMMIT_DELAY_SECONDS: Final = 5.0
 
 PLATFORMS: Final[list[Platform]] = [
     Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.NUMBER,
+    Platform.SELECT,
     Platform.SENSOR,
+    Platform.SWITCH,
 ]

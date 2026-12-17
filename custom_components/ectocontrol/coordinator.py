@@ -7,15 +7,22 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-from ectocontrol_modbus_library import EctocontrolError
+from ectocontrol_modbus_library import (
+    CommandFailedError,
+    CommandTimeoutError,
+    EctocontrolError,
+    ValueOutOfRangeError,
+)
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from modbus_connection import ModbusError
 
-from .const import MAX_CONSECUTIVE_FAILURES, SCAN_INTERVAL
+from .const import DOMAIN, MAX_CONSECUTIVE_FAILURES, SCAN_INTERVAL, SETTINGS_EVERY
 
 if TYPE_CHECKING:
     from ectocontrol_modbus_library import (
         AdapterInfo,
+        AdapterSettings,
         BoilerAdapter,
         BoilerMeasurements,
         DeviceHeader,
@@ -26,6 +33,30 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 
+def control_error(err: Exception) -> HomeAssistantError:
+    """Translate a failed setting write or command into a user-facing error."""
+    if isinstance(err, CommandFailedError):
+        return HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="command_failed",
+            translation_placeholders={"code": str(err.code)},
+        )
+    if isinstance(err, CommandTimeoutError):
+        return HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="command_timeout",
+        )
+    if isinstance(err, ValueOutOfRangeError):
+        return HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="value_out_of_range",
+        )
+    return HomeAssistantError(
+        translation_domain=DOMAIN,
+        translation_key="write_failed",
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class EctocontrolSnapshot:
     """The readings of one successful poll."""
@@ -33,6 +64,7 @@ class EctocontrolSnapshot:
     info: AdapterInfo
     measurements: BoilerMeasurements
     device_type: int
+    settings: AdapterSettings | None
 
 
 class EctocontrolCoordinator(DataUpdateCoordinator[EctocontrolSnapshot]):
@@ -62,6 +94,8 @@ class EctocontrolCoordinator(DataUpdateCoordinator[EctocontrolSnapshot]):
         self._failures = 0
         self._unavailable_logged = False
         self._saw_state = False
+        self._polls = 0
+        self._settings: AdapterSettings | None = None
 
     async def _async_update_data(self) -> EctocontrolSnapshot:
         """Read the adapter info and boiler measurements."""
@@ -87,7 +121,41 @@ class EctocontrolCoordinator(DataUpdateCoordinator[EctocontrolSnapshot]):
                 _LOGGER.info("%s: adapter is answering again", self.name)
                 self._unavailable_logged = False
         self._saw_state = True
-        return EctocontrolSnapshot(info, measurements, self.header.device_type)
+        self._polls += 1
+        if self._polls % SETTINGS_EVERY == 1:
+            settings = await self._async_read_settings()
+            if settings is not None:
+                self._settings = settings
+        return EctocontrolSnapshot(
+            info,
+            measurements,
+            self.header.device_type,
+            self._settings,
+        )
+
+    async def _async_read_settings(self) -> AdapterSettings | None:
+        """Read settings without turning their failure into an outage."""
+        try:
+            return await self.device.async_read_settings()
+        except (ModbusError, EctocontrolError) as err:
+            self.last_error = f"{type(err).__name__}: {err}"
+            _LOGGER.debug("%s: could not read settings: %s", self.name, err)
+            return None
+
+    async def async_refresh_settings(self) -> None:
+        """Refresh settings after a write and publish a new snapshot."""
+        settings = await self._async_read_settings()
+        if settings is None:
+            return
+        self._settings = settings
+        self.async_set_updated_data(
+            EctocontrolSnapshot(
+                self.data.info,
+                self.data.measurements,
+                self.data.device_type,
+                settings,
+            )
+        )
 
     def _log_unavailable(self) -> None:
         """Say the adapter is gone once, not on every failed poll."""

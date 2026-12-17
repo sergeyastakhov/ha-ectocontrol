@@ -4,7 +4,7 @@ rules:
     comment: The integration registers no actions.
   appropriate-polling:
     status: done
-    comment: The adapter info and boiler measurements are polled every 5 seconds.
+    comment: State is polled every 5 seconds and settings on the first poll and once per minute.
   brands:
     status: done
     comment: brand/icon.png and brand/logo.png ship inside the integration.
@@ -99,19 +99,19 @@ rules:
     comment: Nothing is discovered, so there is no discovery info to update.
   docs-data-update:
     status: done
-    comment: README documents the 5-second poll and the unavailable threshold.
+    comment: README documents the state/settings cadence, read-back after writes and the unavailable threshold.
   docs-examples:
     status: todo
     comment: README has no automation examples yet.
   docs-known-limitations:
     status: done
-    comment: README lists the unverified boiler behaviour, TCP gateway limits and the tmodbus dependency.
+    comment: README lists missing climate entities, unverified control writes, boiler limit support, TCP gateway limits and the tmodbus dependency.
   docs-supported-devices:
     status: done
     comment: README lists the OpenTherm, eBus and Navien second-version adapters and the OpenTherm DIN instance.
   docs-supported-functions:
     status: done
-    comment: README describes the measurements, binary states and diagnostic sensors.
+    comment: README describes measurements, binary states, diagnostic sensors, numeric controls, mode switches and manual commands.
   docs-troubleshooting:
     status: done
     comment: README has a troubleshooting section, including the stale translation cache.
@@ -123,10 +123,10 @@ rules:
     comment: One entry is one adapter at one address; no runtime discovery is offered.
   entity-category:
     status: done
-    comment: Limits, codes, uptime, reset code and connection state are diagnostic.
+    comment: Diagnostics are diagnostic; configurable setpoints, limits, connection mode, service commands and mode switches are config where appropriate.
   entity-device-class:
     status: done
-    comment: Measurements use temperature, pressure and volume flow rate; binary states use connectivity, problem and heat.
+    comment: Measurements and temperature numbers use temperature; pressure and volume flow rate are measured, and binary states use connectivity, problem and heat.
   entity-disabled-by-default:
     status: done
     comment: Limits, manufacturer/model codes, uptime and reset code are disabled by default.
@@ -135,7 +135,7 @@ rules:
     comment: Every entity name comes from strings.json.
   exception-translations:
     status: done
-    comment: Setup exceptions carry translation keys and placeholders.
+    comment: Setup, setting-write and command exceptions carry translation keys and placeholders.
   icon-translations:
     status: done
     comment: icons.json maps every entity translation key to an icon.

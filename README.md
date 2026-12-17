@@ -2,8 +2,9 @@
 
 Home Assistant integration for the ectoControl boiler adapter of the second hardware revision.
 The adapter is a Modbus RTU device reached over a serial port or through a Modbus TCP gateway.
-This release covers setup, telemetry, diagnostics and changing the bus address. It never opens the
-serial port or a socket itself: the connection belongs to Home Assistant's own
+This release covers setup, telemetry, diagnostics, changing the bus address, and controlling the
+adapter's settable parameters and manual service commands. It never opens the serial port or a
+socket itself: the connection belongs to Home Assistant's own
 [Modbus](https://www.home-assistant.io/integrations/modbus/) integration, so several adapters on one
 line share a connection.
 
@@ -19,13 +20,13 @@ of that repository.
 
 | Device type | Interface | Support |
 |---|---|---|
-| `0x14` | OpenTherm (for example the DIN-rail `ec01057`) | Implemented and verified for the adapter header, address change and no-boiler state |
+| `0x14` | OpenTherm (for example the DIN-rail `ec01057`) | Implemented and verified for the adapter header, address change and no-boiler state; control writes still need a live boiler check |
 | `0x15` | eBus | Documented; live boiler behaviour has not been verified |
 | `0x16` | Navien | Documented; live boiler behaviour has not been verified |
 | `0x11` | First hardware revision | Refused |
 
-The integration does not regulate the boiler. It only reads the adapter and, during setup or
-reconfiguration, changes the adapter's address on the bus.
+The integration does not implement a climate or regulation loop. It exposes the adapter's writable
+settings and manual commands; the adapter itself does not regulate the boiler.
 
 ## Installation
 
@@ -90,6 +91,9 @@ The coordinator polls every five seconds and exposes:
   OpenTherm error flags;
 - diagnostics: main and additional error codes, CH/DHW setpoint limits, boiler manufacturer and model
   codes, adapter uptime and last reset code.
+- controls: CH and DHW setpoint, CH failsafe setpoint, CH/DHW limits, maximum modulation, the
+  external-connection selector, heating/DHW/second-circuit mode switches, and manual buttons for
+  boiler error reset and adapter reboot.
 
 Error codes are enabled by default. Limits, manufacturer/model codes, uptime and reset code are
 diagnostic entities disabled by default. Every entity is attached to one device identified by the
@@ -99,12 +103,28 @@ Without a boiler, or when the adapter reports that the boiler link is down, boil
 boiler binary sensors show **unknown** while the adapter remains available. A zero with a valid
 status is shown as zero.
 
+## Controls
+
+Numeric controls take their ranges, steps and units from the protocol library. Mode switches show
+the bits of the operating-modes register; a change reads the current settings first and preserves
+the other mode bits. External-connection options are **Adapter to boiler** and **Boiler to external
+device**.
+
+The two service buttons run only when pressed. **Reset boiler errors** uses command `3`, which
+restarts the boiler; **Reboot adapter** uses command `2` and the adapter is briefly silent
+afterwards. Neither command is scheduled automatically.
+
 ## Data updates and availability
 
-The coordinator reads the adapter info and boiler measurements every five seconds. One or two failed
-polls keep the last values available. After three failed polls the entities become `unavailable`, and
-they return without reloading the entry when the adapter answers again. A missing boiler is not an
-adapter outage.
+The coordinator reads the adapter info and boiler measurements every five seconds. Settings are read
+on the first poll and then once per minute. A failed settings read does not change the state
+readings or make the entry unavailable; the last successful settings stay in use until the next
+successful read. After a setting write the integration reads the settings again, so the entity shows
+the value confirmed by the adapter. A mode switch reads the current settings before changing its bit.
+
+One or two failed state polls keep the last values available. After three failed polls the entities
+become `unavailable`, and they return without reloading the entry when the adapter answers again. A
+missing boiler is not an adapter outage.
 
 ## Diagnostics
 
@@ -116,9 +136,11 @@ with the link, versions, the last error and an explicit raw-read error.
 
 ## Known limitations
 
-- Writing setpoints, modes and commands, and any climate or control entity, is not part of this
-  release.
-- The adapter does not control the boiler by itself; a standalone control algorithm is out of scope.
+- There are no `climate` or `water_heater` entities and no schedules, automatic error reset or
+  automatic adapter reboot. The adapter does not control the boiler by itself; a regulation
+  algorithm is out of scope.
+- CH/DHW limit registers `0x0033…0x0036` are not supported by every boiler. The effects of written
+  values and service commands on a real boiler still need a live check.
 - Many boiler parameters are read without a boiler in the verification setup; real boiler
   readings, fault flags and their behaviour remain unverified until a boiler or an OpenTherm emulator
   is available.

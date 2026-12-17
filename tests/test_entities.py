@@ -18,7 +18,11 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.ectocontrol import binary_sensor as binary_platform
+from custom_components.ectocontrol import button as button_platform
+from custom_components.ectocontrol import number as number_platform
+from custom_components.ectocontrol import select as select_platform
 from custom_components.ectocontrol import sensor as sensor_platform
+from custom_components.ectocontrol import switch as switch_platform
 from custom_components.ectocontrol.const import (
     CONF_TYPE,
     CONF_UID,
@@ -321,6 +325,10 @@ async def test_parallel_updates_is_zero() -> None:
     """The coordinator serialises reads and writes."""
     assert sensor_platform.PARALLEL_UPDATES == 0
     assert binary_platform.PARALLEL_UPDATES == 0
+    assert number_platform.PARALLEL_UPDATES == 0
+    assert select_platform.PARALLEL_UPDATES == 0
+    assert switch_platform.PARALLEL_UPDATES == 0
+    assert button_platform.PARALLEL_UPDATES == 0
 
 
 async def test_entity_snapshot(

@@ -1,0 +1,19 @@
+# serializer version: 1
+# name: test_control_entity_snapshot
+  dict({
+    'button.ectocontrol_opentherm_adapter_c347b7_reboot_adapter': 'unknown',
+    'button.ectocontrol_opentherm_adapter_c347b7_reset_boiler_errors': 'unknown',
+    'number.ectocontrol_opentherm_adapter_c347b7_ch_failsafe_setpoint': '60.0',
+    'number.ectocontrol_opentherm_adapter_c347b7_ch_maximum_setpoint': '80.0',
+    'number.ectocontrol_opentherm_adapter_c347b7_ch_minimum_setpoint': '30.0',
+    'number.ectocontrol_opentherm_adapter_c347b7_ch_setpoint': '60.0',
+    'number.ectocontrol_opentherm_adapter_c347b7_dhw_maximum_setpoint': '60.0',
+    'number.ectocontrol_opentherm_adapter_c347b7_dhw_minimum_setpoint': '40.0',
+    'number.ectocontrol_opentherm_adapter_c347b7_dhw_setpoint': '55.0',
+    'number.ectocontrol_opentherm_adapter_c347b7_maximum_modulation': '100.0',
+    'select.ectocontrol_opentherm_adapter_c347b7_external_connection': 'adapter_to_boiler',
+    'switch.ectocontrol_opentherm_adapter_c347b7_dhw_mode': 'on',
+    'switch.ectocontrol_opentherm_adapter_c347b7_heating_mode': 'on',
+    'switch.ectocontrol_opentherm_adapter_c347b7_second_circuit_mode': 'on',
+  })
+# ---

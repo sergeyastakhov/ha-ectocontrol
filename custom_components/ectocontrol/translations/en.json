@@ -176,6 +176,60 @@
         "name": "Last reset code"
       }
     },
+    "number": {
+      "ch_setpoint": {
+        "name": "CH setpoint"
+      },
+      "ch_failsafe_setpoint": {
+        "name": "CH failsafe setpoint"
+      },
+      "ch_min_setpoint": {
+        "name": "CH minimum setpoint"
+      },
+      "ch_max_setpoint": {
+        "name": "CH maximum setpoint"
+      },
+      "dhw_min_setpoint": {
+        "name": "DHW minimum setpoint"
+      },
+      "dhw_max_setpoint": {
+        "name": "DHW maximum setpoint"
+      },
+      "dhw_setpoint": {
+        "name": "DHW setpoint"
+      },
+      "max_modulation": {
+        "name": "Maximum modulation"
+      }
+    },
+    "select": {
+      "external_connection": {
+        "name": "External connection",
+        "state": {
+          "adapter_to_boiler": "Adapter to boiler",
+          "boiler_to_external": "Boiler to external device"
+        }
+      }
+    },
+    "switch": {
+      "heating_mode": {
+        "name": "Heating mode"
+      },
+      "dhw_mode": {
+        "name": "DHW mode"
+      },
+      "second_circuit_mode": {
+        "name": "Second circuit mode"
+      }
+    },
+    "button": {
+      "reset_boiler_errors": {
+        "name": "Reset boiler errors"
+      },
+      "reboot_adapter": {
+        "name": "Reboot adapter"
+      }
+    },
     "binary_sensor": {
       "flame": {
         "name": "Flame"
@@ -227,6 +281,21 @@
     },
     "different_device": {
       "message": "The adapter at address {address} has UID {found_uid}; expected {expected_uid}."
+    },
+    "write_failed": {
+      "message": "The boiler setting could not be written."
+    },
+    "value_out_of_range": {
+      "message": "The value is outside the allowed range."
+    },
+    "settings_unavailable": {
+      "message": "The current adapter settings are unavailable; try again."
+    },
+    "command_failed": {
+      "message": "The boiler command failed with code {code}."
+    },
+    "command_timeout": {
+      "message": "The boiler command did not finish in time."
     }
   }
 }
