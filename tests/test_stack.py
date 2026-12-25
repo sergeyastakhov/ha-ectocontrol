@@ -41,10 +41,13 @@ def test_the_harness_pin_is_the_installed_version() -> None:
         "pytest-homeassistant-custom-component"
     )
 
-
 def test_the_library_pin_matches_the_manifest() -> None:
     """The runtime dependency is pinned to the same exact version in both places."""
     manifest_pin = MANIFEST["requirements"][0]
     match = re.fullmatch(r"ectocontrol-modbus-library==(\d+\.\d+\.\d+)", manifest_pin)
     assert match is not None, manifest_pin
     assert _pinned("ectocontrol-modbus-library") == match.group(1)
+
+def test_the_habluetooth_pin_is_the_installed_version() -> None:
+    """The harness needs the recover_adapter attribute from its pinned Bluetooth stack."""
+    assert _pinned("habluetooth") == version("habluetooth")

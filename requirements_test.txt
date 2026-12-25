@@ -12,6 +12,11 @@ pytest-homeassistant-custom-component==0.13.375
 # The runtime dependency, pinned exactly as the manifest pins it.
 ectocontrol-modbus-library==0.3.0
 
+# The harness patches habluetooth.util.recover_adapter. home-assistant-bluetooth
+# allows any habluetooth >=4, and newer floating releases no longer provide that
+# attribute; keep the version with which the pinned HA 2026.10.4 stack was verified.
+habluetooth==7.1.3
+
 ruff>=0.14
 mypy>=1.19
 syrupy==6.1.1
