@@ -1,3 +1,5 @@
+[English](README.md) | [Русский](README.ru.md)
+
 # ectoControl boiler adapter
 
 Home Assistant integration for the ectoControl boiler adapter of the second hardware revision.
